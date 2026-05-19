@@ -1,0 +1,202 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Калькулятор риска инсульта</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 40px 0;
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    .card-header {
+      background: #007bff;
+      color: white;
+      border-radius: 15px 15px 0 0 !important;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #0056b3;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 30px;
+      font-size: 1.1rem;
+    }
+    .btn-primary:hover {
+      background: #004085;
+    }
+    .form-label {
+      font-weight: 500;
+    }
+    .alert-result {
+      font-size: 1.2rem;
+      text-align: center;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .high-risk {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .low-risk {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card">
+          <div class="card-header">📊 Оценка риска инсульта</div>
+          <div class="card-body">
+            <form id="strokeForm">
+              <div class="mb-3">
+                <label class="form-label">Пол</label>
+                <select class="form-select" name="gender" required>
+                  <option value="">Выберите</option>
+                  <option value="Male">Мужской</option>
+                  <option value="Female">Женский</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Возраст (лет)</label>
+                <input type="number" class="form-control" name="age" min="0" max="120" required/>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Гипертония</label>
+                <select class="form-select" name="hypertension" required>
+                  <option value="">Выберите</option>
+                  <option value="1">Да</option>
+                  <option value="0">Нет</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Болезни сердца</label>
+                <select class="form-select" name="heart_disease" required>
+                  <option value="">Выберите</option>
+                  <option value="1">Да</option>
+                  <option value="0">Нет</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Был в браке</label>
+                <select class="form-select" name="ever_married" required>
+                  <option value="">Выберите</option>
+                  <option value="Yes">Да</option>
+                  <option value="No">Нет</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Тип работы</label>
+                <select class="form-select" name="work_type" required>
+                  <option value="">Выберите</option>
+                  <option value="Private">Частная занятость</option>
+                  <option value="Self-employed">Самозанятый</option>
+                  <option value="Govt_job">Госслужба</option>
+                  <option value="children">Ребёнок</option>
+                  <option value="Never_worked">Никогда не работал</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Место жительства</label>
+                <select class="form-select" name="residence_type" required>
+                  <option value="">Выберите</option>
+                  <option value="Urban">Город</option>
+                  <option value="Rural">Село</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Уровень глюкозы (мг/дл)</label>
+                <input type="number" class="form-control" name="avg_glucose_level" min="50" max="300" step="0.1" required/>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">BMI (индекс массы тела)</label>
+                <input type="number" class="form-control" name="bmi" min="10" max="100" step="0.1" required/>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Статус курения</label>
+                <select class="form-select" name="smoking_status" required>
+                  <option value="">Выберите</option>
+                  <option value="never smoked">Никогда не курил</option>
+                  <option value="formerly smoked">Бывший курильщик</option>
+                  <option value="smokes">Курит</option>
+                  <option value="Unknown">Неизвестно</option>
+                </select>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Оценить риск</button>
+              </div>
+            </form>
+
+            <div id="result" class="mt-4" style="display: none;">
+              <div id="resultMessage" class="alert-result"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('strokeForm');
+    const result = document.getElementById('result');
+    const resultMessage = document.getElementById('resultMessage');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.style.display = 'none';
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(data)
+        });
+
+        const res = await response.json();
+
+        if (res.error) {
+          alert('Ошибка: ' + res.error);
+          return;
+        }
+
+        resultMessage.textContent = `Вероятность инсульта: ${(res.probability * 100).toFixed(1)}% — риск ${res.risk_level.toLowerCase()}.`;
+        resultMessage.className = 'alert-result ' + (res.risk_level === 'Высокий' ? 'high-risk' : 'low-risk');
+        result.style.display = 'block';
+      } catch (err) {
+        alert('Ошибка соединения с сервером. Попробуйте позже.');
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
